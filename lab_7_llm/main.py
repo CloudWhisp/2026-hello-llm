@@ -78,6 +78,26 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
             dict: Dataset key properties
         """
 
+        number_of_samples = len(self._raw_data)
+        number_of_columns = len(self._raw_data.columns)
+        number_of_duplicates = int(self._raw_data.duplicated().sum())
+
+        number_of_empty = int(self._raw_data.isnull().all(axis=1).sum())
+
+        lengths = self._raw_data['comment_text'].str.len().dropna()
+
+        min_sample = int(lengths.min())
+        max_sample = int(lengths.max())
+
+        return {
+            "dataset_number_of_samples": number_of_samples,
+            "dataset_columns": number_of_columns,
+            "dataset_duplicates": number_of_duplicates,
+            "dataset_empty_rows": number_of_empty,
+            "dataset_sample_min_len": min_sample,
+            "dataset_sample_max_len": max_sample
+        }
+
     @report_time
     def transform(self) -> None:
         """

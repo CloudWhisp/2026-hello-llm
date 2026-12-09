@@ -32,8 +32,7 @@ def main() -> None:
 
     pipeline = LLMPipeline(settings['parameters']['model'], dataset, max_length, batch_size, device)
 
-    result = (type(pipeline),
-              type(dataset))
+    result = (preprocessor.analyze())
     print(dataset)
     print(result)
     assert result is not None, "Demo does not work correctly"
