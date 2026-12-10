@@ -7,10 +7,10 @@ Working with Large Language Models.
 # pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called
 from typing import Iterable, Sequence
 try:
-    from transformers import AutoTokenizer, AutoModelForSequenceClassification
+    from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
 except ImportError:
     print('Library "transformers" not installed. Failed to import.')
-    AutoTokenizer, AutoModelForSequenceClassification = None, None
+    AutoTokenizer, AutoModelForSequenceClassification, pipeline = None, None, None
 
 try:
     import pandas as pd
@@ -30,6 +30,7 @@ except ImportError:
     print('Library "PyTorch" not installed. Failed to import.')
     torch = None
 
+from torch.utils.data import DataLoader
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.metrics import Metrics
 from core_utils.llm.raw_data_importer import AbstractRawDataImporter
@@ -153,7 +154,7 @@ class TaskDataset(torch.utils.data.Dataset):
             tuple[str, ...]: The item to be received
         """
 
-        return self._data.iloc[index]
+        return tuple(self._data.iloc[index])
 
     @property
     def data(self) -> pd.DataFrame:
@@ -191,6 +192,7 @@ class LLMPipeline(AbstractLLMPipeline):
 
         self._device = device
         self._model = AutoModelForSequenceClassification.from_pretrained(self._model_name, device_map=self._device)
+        self._tokenizer = AutoTokenizer.from_pretrained(self._model_name)
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:
@@ -203,6 +205,12 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             str | None: A prediction
         """
+        if self._model is None:
+            return None
+
+        predictions = self._infer_batch([tuple(sample[0])])
+
+        return predictions[0]
 
     @report_time
     def infer_dataset(self) -> pd.DataFrame:
@@ -212,6 +220,24 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             pd.DataFrame: Data with predictions
         """
+
+        data_loader = DataLoader(
+            dataset=self._dataset,
+            batch_size=self._batch_size
+        )
+
+        predictions = []
+        targets = []
+
+        for sample_batch in data_loader:
+            predictions.extend(self._infer_batch(sample_batch))
+
+            targets.extend(sample_batch[1].tolist())
+
+        return pd.DataFrame({
+            ColumnNames.TARGET.value: targets,
+            ColumnNames.PREDICTION.value: predictions
+        })
 
     @torch.no_grad()
     def _infer_batch(self, sample_batch: Sequence[tuple[str, ...]]) -> list[str]:
@@ -224,6 +250,29 @@ class LLMPipeline(AbstractLLMPipeline):
         Returns:
             list[str]: Model predictions as strings
         """
+
+        if self._model is None:
+            return []
+        texts = sample_batch[0]
+
+        inputs = self._tokenizer(
+            list(texts),
+            padding=True,
+            truncation=True,
+            max_length=self._max_length,
+            return_tensors="pt"
+        )
+
+        outputs = self._model(**inputs)
+
+        predictions = torch.argmax(outputs.logits, dim=-1)
+
+        labels = {
+            0: "non-toxic",
+            1: "toxic"
+        }
+
+        return [labels[p.item()] for p in predictions]
 
 
 class TaskEvaluator(AbstractTaskEvaluator):

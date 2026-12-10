@@ -4,6 +4,7 @@ Starter for demonstration of laboratory work.
 
 # pylint: disable=too-many-locals, undefined-variable, unused-import
 import json
+from pathlib import Path
 from main import RawDataImporter, RawDataPreprocessor, TaskDataset, LLMPipeline
 from admin_utils.constants import GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH, DEVICE
 from core_utils.llm.time_decorator import report_time
@@ -24,17 +25,28 @@ def main() -> None:
     preprocessor = RawDataPreprocessor(importer.raw_data)
     preprocessor.transform()
 
-    dataset = TaskDataset(preprocessor.data.iloc[: 100])
-
     batch_size = GLOBAL_BATCH_SIZE_TEST
     max_length = GLOBAL_MAX_LENGTH
     device = DEVICE
 
+    dataset = TaskDataset(preprocessor.data)
+
     pipeline = LLMPipeline(settings['parameters']['model'], dataset, max_length, batch_size, device)
 
-    result = (preprocessor.analyze())
-    print(dataset)
-    print(result)
+    sample = dataset[0]
+    result = pipeline.infer_sample(sample)
+    print(f"Sample prediction: {result}")
+
+    ds_inferred = pipeline.infer_dataset()
+
+    output_dir = Path("dist")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    ds_inferred.to_csv(
+        output_dir / "predictions.csv",
+        index=False
+    )
+
     assert result is not None, "Demo does not work correctly"
 
 
