@@ -191,7 +191,7 @@ class LLMPipeline(AbstractLLMPipeline):
         if self._model is None:
             return None
 
-        predictions = self._infer_batch([tuple(sample[0])])
+        predictions = self._infer_batch([(sample[0],)])
         print(type(predictions[0]))
 
         return predictions[0]
