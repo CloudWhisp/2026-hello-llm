@@ -192,6 +192,7 @@ class LLMPipeline(AbstractLLMPipeline):
             return None
 
         predictions = self._infer_batch([tuple(sample[0])])
+        print(type(predictions[0]))
 
         return predictions[0]
 
@@ -250,7 +251,7 @@ class LLMPipeline(AbstractLLMPipeline):
 
         predictions = torch.argmax(outputs.logits, dim=-1)
 
-        return [str(prediction) for prediction in predictions]
+        return [str(prediction.item()) for prediction in predictions]
 
 
 class TaskEvaluator(AbstractTaskEvaluator):

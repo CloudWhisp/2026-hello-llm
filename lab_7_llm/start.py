@@ -17,9 +17,12 @@ def main() -> None:
     """
     Run the translation pipeline.
     """
-
-    with open('lab_7_llm/settings.json', 'r', encoding='utf-8') as file:
-        settings = json.load(file)
+    try:
+        with open('lab_7_llm/settings.json', 'r', encoding='utf-8') as file:
+            settings = json.load(file)
+    except FileNotFoundError:
+        with open('settings.json', 'r', encoding='utf-8') as file:
+            settings = json.load(file)
 
     importer = RawDataImporter(settings['parameters']['dataset'])
     importer.obtain()
@@ -33,6 +36,9 @@ def main() -> None:
     batch_size = GLOBAL_BATCH_SIZE_TEST
     max_length = GLOBAL_MAX_LENGTH
     device = DEVICE
+
+    if preprocessor.data is None:
+        raise ValueError("Dataset is not properly loaded")
 
     dataset = TaskDataset(preprocessor.data)
 
