@@ -267,7 +267,7 @@ class LLMPipeline(AbstractLLMPipeline):
 
         predictions = torch.argmax(outputs.logits, dim=-1)
 
-        return [labels[p.item()] for p in predictions]
+        return [str(prediction) for prediction in predictions]
 
 
 class TaskEvaluator(AbstractTaskEvaluator):
