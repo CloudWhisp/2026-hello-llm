@@ -16,7 +16,7 @@ def main() -> None:
     Run the translation pipeline.
     """
 
-    with open('settings.json', 'r', encoding='utf-8') as file:
+    with open('lab_7_llm/settings.json', 'r', encoding='utf-8') as file:
         settings = json.load(file)
 
     importer = RawDataImporter(settings['parameters']['dataset'])

@@ -267,11 +267,6 @@ class LLMPipeline(AbstractLLMPipeline):
 
         predictions = torch.argmax(outputs.logits, dim=-1)
 
-        labels = {
-            0: "non-toxic",
-            1: "toxic"
-        }
-
         return [labels[p.item()] for p in predictions]
 
 
