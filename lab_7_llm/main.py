@@ -4,41 +4,23 @@ Laboratory work.
 Working with Large Language Models.
 """
 
+from pathlib import Path
+
 # pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called
 from typing import Iterable, Sequence
-try:
-    from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
-except ImportError:
-    print('Library "transformers" not installed. Failed to import.')
-    AutoTokenizer, AutoModelForSequenceClassification, pipeline = None, None, None
 
-try:
-    import pandas as pd
-except ImportError:
-    print('Library "pandas" not installed. Failed to import.')
-    pd = None
-
-try:
-    from datasets import load_dataset
-except ImportError:
-    print('Library "datasets" not installed. Failed to import.')
-    load_dataset = None
-
-try:
-    import torch
-except ImportError:
-    print('Library "PyTorch" not installed. Failed to import.')
-    torch = None
-
+import pandas as pd
+import torch
+from datasets import load_dataset
 from torch.utils.data import DataLoader
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
+
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.metrics import Metrics
 from core_utils.llm.raw_data_importer import AbstractRawDataImporter
-from core_utils.llm.raw_data_preprocessor import AbstractRawDataPreprocessor
-from core_utils.llm.raw_data_preprocessor import ColumnNames
+from core_utils.llm.raw_data_preprocessor import AbstractRawDataPreprocessor, ColumnNames
 from core_utils.llm.task_evaluator import AbstractTaskEvaluator
 from core_utils.llm.time_decorator import report_time
-from pathlib import Path
 
 
 class RawDataImporter(AbstractRawDataImporter):
@@ -191,7 +173,8 @@ class LLMPipeline(AbstractLLMPipeline):
                          batch_size=batch_size)
 
         self._device = device
-        self._model = AutoModelForSequenceClassification.from_pretrained(self._model_name, device_map=self._device)
+        self._model = AutoModelForSequenceClassification.from_pretrained(self._model_name,
+                                                                         device_map=self._device)
         self._tokenizer = AutoTokenizer.from_pretrained(self._model_name)
 
     @report_time

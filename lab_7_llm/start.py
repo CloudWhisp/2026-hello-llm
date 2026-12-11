@@ -4,10 +4,12 @@ Starter for demonstration of laboratory work.
 
 # pylint: disable=too-many-locals, undefined-variable, unused-import
 import json
-from pathlib import Path
-from lab_7_llm.main import RawDataImporter, RawDataPreprocessor, TaskDataset, LLMPipeline
-from admin_utils.constants import GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH, DEVICE
+
+from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
+
+# from pathlib import Path
+from lab_7_llm.main import LLMPipeline, RawDataImporter, RawDataPreprocessor, TaskDataset
 
 
 @report_time
@@ -21,6 +23,9 @@ def main() -> None:
 
     importer = RawDataImporter(settings['parameters']['dataset'])
     importer.obtain()
+
+    if importer.raw_data is None:
+        raise ValueError("Dataset is not properly loaded")
 
     preprocessor = RawDataPreprocessor(importer.raw_data)
     preprocessor.transform()
@@ -37,6 +42,7 @@ def main() -> None:
     result = pipeline.infer_sample(sample)
     print(f"Sample prediction: {result}")
 
+    '''
     ds_inferred = pipeline.infer_dataset()
 
     output_dir = Path("dist")
@@ -45,7 +51,7 @@ def main() -> None:
     ds_inferred.to_csv(
         output_dir / "predictions.csv",
         index=False
-    )
+    )'''
 
     assert result is not None, "Demo does not work correctly"
 
