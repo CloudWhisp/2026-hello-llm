@@ -48,17 +48,6 @@ def main() -> None:
     result = pipeline.infer_sample(sample)
     print(f"Sample prediction: {result}")
 
-    '''
-    ds_inferred = pipeline.infer_dataset()
-
-    output_dir = Path("dist")
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    ds_inferred.to_csv(
-        output_dir / "predictions.csv",
-        index=False
-    )'''
-
     assert result is not None, "Demo does not work correctly"
 
 

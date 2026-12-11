@@ -13,7 +13,7 @@ import pandas as pd
 import torch
 from datasets import load_dataset
 from torch.utils.data import DataLoader
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.metrics import Metrics
@@ -249,7 +249,7 @@ class LLMPipeline(AbstractLLMPipeline):
 
         outputs = self._model(**inputs)
 
-        predictions = torch.argmax(outputs.logits)
+        predictions = torch.argmax(outputs.logits, dim=-1)
 
         return [str(prediction.item()) for prediction in predictions]
 
