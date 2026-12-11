@@ -249,7 +249,7 @@ class LLMPipeline(AbstractLLMPipeline):
 
         outputs = self._model(**inputs)
 
-        predictions = torch.argmax(outputs.logits, dim=-1)
+        predictions = torch.argmax(outputs.logits)
 
         return [str(prediction.item()) for prediction in predictions]
 
