@@ -4,11 +4,10 @@ Starter for demonstration of laboratory work.
 
 # pylint: disable=too-many-locals, undefined-variable, unused-import
 import json
+from pathlib import Path
 
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
-
-from pathlib import Path
 from lab_7_llm.main import LLMPipeline, RawDataImporter, RawDataPreprocessor, TaskDataset
 
 
