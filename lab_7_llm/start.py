@@ -8,7 +8,7 @@ import json
 from admin_utils.constants import DEVICE, GLOBAL_BATCH_SIZE_TEST, GLOBAL_MAX_LENGTH
 from core_utils.llm.time_decorator import report_time
 
-# from pathlib import Path
+from pathlib import Path
 from lab_7_llm.main import LLMPipeline, RawDataImporter, RawDataPreprocessor, TaskDataset
 
 
@@ -17,12 +17,8 @@ def main() -> None:
     """
     Run the translation pipeline.
     """
-    try:
-        with open('lab_7_llm/settings.json', 'r', encoding='utf-8') as file:
-            settings = json.load(file)
-    except FileNotFoundError:
-        with open('settings.json', 'r', encoding='utf-8') as file:
-            settings = json.load(file)
+    with open(Path(__file__).parent / 'settings.json', 'r', encoding='utf-8') as f:
+        settings = json.load(f)
 
     importer = RawDataImporter(settings['parameters']['dataset'])
     importer.obtain()
@@ -40,12 +36,23 @@ def main() -> None:
     if preprocessor.data is None:
         raise ValueError("Dataset is not properly loaded")
 
-    dataset = TaskDataset(preprocessor.data)
+    dataset = TaskDataset(preprocessor.data.iloc[:100])
 
     pipeline = LLMPipeline(settings['parameters']['model'], dataset, max_length, batch_size, device)
 
     sample = dataset[0]
     result = pipeline.infer_sample(sample)
+
+    ds_inferred = pipeline.infer_dataset()
+
+    output_dir = Path(__file__).parent / "dist"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    ds_inferred.to_csv(
+        output_dir / "predictions.csv",
+        index=False
+    )
+
     print(f"Sample prediction: {result}")
 
     assert result is not None, "Demo does not work correctly"
